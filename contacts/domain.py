@@ -1,0 +1,67 @@
+import re
+from dataclasses import dataclass
+
+
+#dataclass leave boilerplate -> init - eq  (like record in java)
+@dataclass(frozen=True)
+class PhoneNumber:
+    value:str
+
+# special method called by python  (from dataclass) as last method of init(so validate here is good)
+    def __post_init__(self):
+
+        #not null
+        if self.value is None:
+            raise ValueError("Phone is required")
+
+        #type of
+        if not isinstance(self.value, str):
+            raise TypeError("Phone number must be a string")
+
+        #normalize
+        cleaned=self.value.strip().replace(' ','')
+
+        #lenght/dimension
+        if len(cleaned)>16 or len(cleaned)<7:
+            raise ValueError("Phone number must be between 15 and 7 digits")
+
+        #format(regex-range-allowed value )
+        if re.fullmatch(r'\+?\d{7,15}',cleaned) is None:
+            raise ValueError("Phone number is not valid")
+
+        # if is evrything ok set value
+        object.__setattr__(self,"value",cleaned)
+
+#toString
+    def __str__(self) -> str:
+        return f'{self.value}'
+
+@dataclass(frozen=True)
+class PersonName:
+
+    value:str
+
+    def __post_init__(self):
+        #not null
+        if self.value is None:
+            raise ValueError("Persone Name is required")
+
+        #type check
+        if not isinstance(self.value, str):
+            raise TypeError("Persone Name must be a string")
+
+        #sanitize
+        cleaned= self.value.strip()
+
+        #lenght
+        if len(cleaned)>20:
+            raise ValueError("Persone Name must not be longer than 20")
+
+        #type
+        if re.fullmatch(r'[A-Za-z]+( [A-Za-z]+)*',cleaned) is None:
+            raise ValueError("Persone Name is not valid")
+
+        object.__setattr__(self,"value",cleaned)
+
+    def __str__(self) -> str:
+        return f'{self.value}'
