@@ -65,3 +65,30 @@ class PersonName:
 
     def __str__(self) -> str:
         return f'{self.value}'
+
+
+@dataclass(frozen=True)
+class MotivationText:
+    value: str
+
+    def __post_init__(self):
+        # 1. not null
+        if self.value is None:
+            raise ValueError("Motivation is required")
+
+        # 2. tipo
+        if not isinstance(self.value, str):
+            raise TypeError("Motivation must be a string")
+
+        # 3. normalizzazione: via gli spazi ai bordi
+        cleaned = self.value.strip()
+
+        # 4. dimensione: 20-500 caratteri
+        if len(cleaned) < 20 or len(cleaned) > 500:
+            raise ValueError("Motivation must be between 20 and 500 characters")
+
+        # 5. salvo il valore pulito (aggira il frozen, solo qui nell'init)
+        object.__setattr__(self, "value", cleaned)
+
+    def __str__(self) -> str:
+        return self.value
