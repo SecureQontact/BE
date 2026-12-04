@@ -1,4 +1,6 @@
-from contacts.domain import PhoneNumber, PersonName, MotivationText, RejectionReason
+import re
+from dataclasses import dataclass
+
 
 #dataclass leave boilerplate -> init - eq  (like record in java)
 @dataclass(frozen=True)
@@ -91,38 +93,28 @@ class MotivationText:
     def __str__(self) -> str:
         return self.value
 
-######################## REJECTION_REASON TEST ##########################
+@dataclass(frozen=True)
+class RejectionReason:
+    value: str
 
-def test_rejection_reason_min_length_is_valid():
-    assert RejectionReason("a" * 10).value == "a" * 10
+    def __post_init__(self):
+        # 1. not null
+        if self.value is None:
+            raise ValueError("Rejection reason is required")
 
-def test_rejection_reason_max_length_is_valid():
-    assert RejectionReason("a" * 500).value == "a" * 500
+        # 2. tipo
+        if not isinstance(self.value, str):
+            raise TypeError("Rejection reason must be a string")
 
-def test_rejection_reason_is_stripped():
-    assert RejectionReason("  " + "a" * 10 + "  ").value == "a" * 10
+        # 3. normalizzazione
+        cleaned = self.value.strip()
 
-def test_rejection_reason_too_short_raises_value_error():
-    with pytest.raises(ValueError):
-        RejectionReason("a" * 9)
+        # 4. dimensione: 10-500 caratteri
+        if len(cleaned) < 10 or len(cleaned) > 500:
+            raise ValueError("Rejection reason must be between 10 and 500 characters")
 
-def test_rejection_reason_too_long_raises_value_error():
-    with pytest.raises(ValueError):
-        RejectionReason("a" * 501)
+        # 5. salvo il valore pulito
+        object.__setattr__(self, "value", cleaned)
 
-def test_rejection_reason_spaces_do_not_count():
-    with pytest.raises(ValueError):
-        RejectionReason("   " + "a" * 9 + "   ")
-
-def test_rejection_reason_is_required():
-    with pytest.raises(ValueError):
-        RejectionReason(None)
-
-def test_rejection_reason_wrong_type_raises_type_error():
-    with pytest.raises(TypeError):
-        RejectionReason(123)
-
-def test_rejection_reason_is_immutable():
-    reason = RejectionReason("a" * 10)
-    with pytest.raises(FrozenInstanceError):
-        reason.value = "b" * 10
+    def __str__(self) -> str:
+        return self.value
