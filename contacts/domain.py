@@ -118,3 +118,33 @@ class RejectionReason:
 
     def __str__(self) -> str:
         return self.value
+
+@dataclass(frozen=True)
+class AcademicEmail:
+    value: str
+
+    def __post_init__(self):
+        # 1. not null
+        if self.value is None:
+            raise ValueError("Academic email is required")
+
+        # 2. tipo
+        if not isinstance(self.value, str):
+            raise TypeError("Academic email must be a string")
+
+        # 3. normalizzazione: spazi via, tutto minuscolo
+        cleaned = self.value.strip().lower()
+
+        # 4. dimensione: massimo 254 caratteri (limite standard delle email)
+        if len(cleaned) > 254:
+            raise ValueError("Academic email is too long")
+
+        # 5. formato + dominio istituzionale
+        if re.fullmatch(r'[a-z0-9._%+-]+@(unical\.it|studenti\.unical\.it)', cleaned) is None:
+            raise ValueError("Academic email must belong to an institutional domain")
+
+        # 6. salvo il valore pulito
+        object.__setattr__(self, "value", cleaned)
+
+    def __str__(self) -> str:
+        return self.value
