@@ -1,8 +1,7 @@
 import pytest
 from dataclasses import FrozenInstanceError
 
-from contacts.domain import PhoneNumber, PersonName, MotivationText, RejectionReason
-
+from contacts.domain import PhoneNumber, PersonName, MotivationText, RejectionReason, AcademicEmail
 
 ######################## PHONE_NUMBER TEST ##########################
 
@@ -151,3 +150,44 @@ def test_rejection_reason_is_immutable():
 
 def test_rejection_reason_str_returns_value():
     assert str(RejectionReason("a" * 10)) == "a" * 10
+
+######################## ACADEMIC_EMAIL TEST ##########################
+
+@pytest.mark.parametrize("email", ["mario.rossi@unical.it", "m.rossi@studenti.unical.it"])
+def test_academic_email_valid_domains(email):
+    assert AcademicEmail(email).value == email
+
+def test_academic_email_is_normalized():
+    assert AcademicEmail("  Mario.Rossi@UNICAL.it ").value == "mario.rossi@unical.it"
+
+def test_academic_email_is_required():
+    with pytest.raises(ValueError):
+        AcademicEmail(None)
+
+def test_academic_email_wrong_type_raises_type_error():
+    with pytest.raises(TypeError):
+        AcademicEmail(123)
+
+def test_academic_email_too_long_raises_value_error():
+    with pytest.raises(ValueError):
+        AcademicEmail("a" * 250 + "@unical.it")
+
+@pytest.mark.parametrize("email", [
+    "mario@gmail.com",           # dominio non istituzionale
+    "mario@unical.it.evil.com",  # inizia come quello giusto
+    "mario@evilunical.it",       # finisce come quello giusto
+    "mario@sub.unical.it",       # sottodominio non previsto
+    "@unical.it",                # manca la parte locale
+    "mario.unical.it",           # manca la chiocciola
+])
+def test_academic_email_invalid_raises_value_error(email):
+    with pytest.raises(ValueError):
+        AcademicEmail(email)
+
+def test_academic_email_is_immutable():
+    email = AcademicEmail("mario@unical.it")
+    with pytest.raises(FrozenInstanceError):
+        email.value = "altro@unical.it"
+
+def test_academic_email_str_returns_value():
+    assert str(AcademicEmail("mario@unical.it")) == "mario@unical.it"
