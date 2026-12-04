@@ -1,0 +1,24 @@
+flowchart TB
+  subgraph CLIENT["CLIENT LAYER (front-end)"]
+    TUI["Python TUI<br/>menu + timer chiamata"]
+    WEB["Web SPA mobile-first<br/>dialer"]
+  end
+  subgraph API["BACKEND — Django REST Framework"]
+    CORS["CORS middleware"]
+    AUTH["Token Authentication"]
+    PERM["Permission check<br/>(ruolo + permesso temporale)"]
+    subgraph VIEWS["ViewSets / Services"]
+      PROF["Professors<br/>(dati pubblici, NO telefono)"]
+      PERMV["Permissions<br/>(richiesta / approva / rifiuta / revoca)"]
+      CALL["Call Proxy<br/>(chiamata simulata)"]
+    end
+  end
+  subgraph DOMAIN["DOMAIN + PERSISTENCE (DDD + SQLite)"]
+    VO["Domain primitives<br/>PhoneNumber, AcademicEmail,<br/>MotivationText, RejectionReason"]
+    MOD["Models<br/>UserProfile (private_phone)<br/>ContactPermission (stato)"]
+  end
+  TUI -->|JSON + token| CORS
+  WEB -->|JSON + CORS| CORS
+  CORS --> AUTH --> PERM --> VIEWS
+  VIEWS --> DOMAIN
+  CALL -. "il numero NON esce mai" .-> MOD

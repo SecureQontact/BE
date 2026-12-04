@@ -1,0 +1,14 @@
+erDiagram
+  USER ||--|| USERPROFILE : "OneToOne"
+  USER ||--o{ CONTACTPERMISSION : "student"
+  USER ||--o{ CONTACTPERMISSION : "professor"
+  USERPROFILE {
+    string role
+    string private_phone "mai esposto"
+  }
+  CONTACTPERMISSION {
+    string state
+    text motivation
+    datetime expires_at
+    text rejection_reason
+  }

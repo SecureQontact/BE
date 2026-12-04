@@ -1,0 +1,35 @@
+classDiagram
+  class PhoneNumber {
+    <<value object>>
+    +str value
+  }
+  class AcademicEmail {
+    <<value object>>
+    +str value
+  }
+  class MotivationText {
+    <<value object>>
+    +str value
+  }
+  class RejectionReason {
+    <<value object>>
+    +str value
+  }
+  class User {
+    <<Django>>
+    +str username
+  }
+  class UserProfile {
+    +Role role
+    +PhoneNumber private_phone
+  }
+  class ContactPermission {
+    +State state
+    +datetime expires_at
+  }
+  User "1" <-- "1" UserProfile : OneToOne
+  UserProfile --> PhoneNumber : private_phone
+  ContactPermission --> User : student
+  ContactPermission --> User : professor
+  ContactPermission --> MotivationText : motivation
+  ContactPermission --> RejectionReason : rejection_reason

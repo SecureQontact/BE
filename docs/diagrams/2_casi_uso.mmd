@@ -1,0 +1,23 @@
+flowchart LR
+  STU(("Studente"))
+  DOC(("Docente"))
+  ADM(("Admin"))
+  UC1["Consulta docenti"]
+  UC2["Invia richiesta motivata"]
+  UC3["Vede stato richieste"]
+  UC4["Avvia chiamata protetta"]
+  UC5["Approva / Rifiuta richiesta"]
+  UC6["Revoca permesso"]
+  UC7["Imposta recapito privato"]
+  UC8["Gestisce utenti e ruoli"]
+  UC9["Consulta audit log"]
+  STU --> UC1
+  STU --> UC2
+  STU --> UC3
+  STU --> UC4
+  DOC --> UC5
+  DOC --> UC6
+  DOC --> UC7
+  ADM --> UC6
+  ADM --> UC8
+  ADM --> UC9

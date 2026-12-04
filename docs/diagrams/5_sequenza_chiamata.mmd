@@ -1,0 +1,17 @@
+sequenceDiagram
+  actor S as Studente
+  actor P as Docente
+  participant API as Backend (DRF)
+  participant DB as DB
+  S->>API: POST /permissions/ (motivation)
+  API->>DB: crea ContactPermission (PENDING)
+  API-->>S: 201 Created
+  P->>API: POST /permissions/{id}/approve/
+  API->>DB: stato = APPROVED, expires_at = now + 24h
+  API-->>P: 200 OK
+  S->>API: POST /calls/initiate/
+  API->>DB: permesso APPROVED e non scaduto?
+  API-->>S: 200 OK (session_token, NESSUN numero)
+  Note over S,API: dopo la scadenza
+  S->>API: POST /calls/initiate/
+  API-->>S: 403 Forbidden (scaduto)

@@ -1,0 +1,9 @@
+stateDiagram-v2
+  [*] --> PENDING : richiesta inviata
+  PENDING --> APPROVED : approve (fissa expires_at)
+  PENDING --> REJECTED : reject (motivazione)
+  APPROVED --> EXPIRED : scadenza (now > expires_at)
+  APPROVED --> REVOKED : revoke (docente/admin)
+  REJECTED --> [*]
+  EXPIRED --> [*]
+  REVOKED --> [*]
