@@ -24,7 +24,7 @@ INSTALLED_APPS = [
     'rest_framework',
     'corsheaders',
     'drf_spectacular',
-    # 'contacts',  # <- la nostra app, la creiamo al prossimo passo
+    'contacts',
 ]
 
 MIDDLEWARE = [
