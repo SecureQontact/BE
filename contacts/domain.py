@@ -36,6 +36,7 @@ class PhoneNumber:
     def __str__(self) -> str:
         return f'{self.value}'
 
+
 @dataclass(frozen=True)
 class PersonName:
 
@@ -62,6 +63,82 @@ class PersonName:
             raise ValueError("Persone Name is not valid")
 
         object.__setattr__(self,"value",cleaned)
+
+    def __str__(self) -> str:
+        return f'{self.value}'
+
+
+@dataclass(frozen=True)
+class AcademicEmail:
+
+    value:str
+
+    def __post_init__(self):
+
+        if self.value is None or self.value=="":
+            raise ValueError("Accademic Email is required")
+
+        if not isinstance(self.value, str):
+            raise TypeError("Accademic Email must be a string")
+
+        cleaned= self.value.strip().replace(' ','')
+
+        # improve by equals to fiscal code lenght
+        if len(cleaned)>264:
+            raise ValueError("Accademic Email must not be longer than 264")
+
+        # improve add validation fiscal code
+        if re.fullmatch(r'[A-Za-z0-9._%+-]+@(studenti\.unical\.it|unical\.it)',cleaned) is None:
+            raise ValueError("Academic Email is not valid")
+
+        object.__setattr__(self,"value",cleaned)
+
+    def __str__(self) -> str:
+        return f'{self.value}'
+
+
+@dataclass(frozen=True)
+class MotivationText:
+    value:str
+
+    def __post_init__(self):
+
+        if self.value is None or self.value=="":
+            raise ValueError("Motivation Text is required")
+
+        if not isinstance(self.value,str):
+            raise TypeError("Invalide type of MovitavionText")
+
+        cleaned=self.value.strip()
+
+        if not 20 <= len(cleaned) <= 500:
+            raise ValueError("Motivation Text must be between 20 and 500  word ")
+
+        object.__setattr__(self,"value",cleaned)
+
+    def __str__(self) -> str:
+
+        return f'{self.value}'
+
+
+@dataclass(frozen=True)
+class RejectionReason:
+    value: str
+
+    def __post_init__(self):
+
+        if self.value is None or self.value == "":
+            raise ValueError("Rejection Reason is required")
+
+        if not isinstance(self.value, str):
+            raise TypeError("Rejection Reason must be a string")
+
+        cleaned = self.value.strip()
+
+        if not 10 <= len(cleaned) <= 500:
+            raise ValueError("Rejection Reason must be between 10 and 500 characters")
+
+        object.__setattr__(self, "value", cleaned)
 
     def __str__(self) -> str:
         return f'{self.value}'
