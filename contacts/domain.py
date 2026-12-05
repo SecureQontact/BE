@@ -112,7 +112,7 @@ class MotivationText:
         cleaned=self.value.strip()
 
         if not 20 <= len(cleaned) <= 500:
-            raise ValueError("Motivation Text must be between 20 and 500  word ")
+            raise ValueError("Motivation Text must be between 20 and 500 characters")
 
         object.__setattr__(self,"value",cleaned)
 

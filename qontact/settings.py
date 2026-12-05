@@ -67,6 +67,12 @@ REST_FRAMEWORK = {
     # Lists are always paginated -> {"count", "next", "previous", "results": [...]}
     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
     'PAGE_SIZE': 20,
+    # recognize "Authorization: Token <key>" (for Bruno/curl) AND the browser session
+    # (for the browsable API login) as valid ways to authenticate a request
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'rest_framework.authentication.TokenAuthentication',
+        'rest_framework.authentication.SessionAuthentication',
+    ],
 }
 
 # OpenAPI metadata (Swagger / ReDoc).
