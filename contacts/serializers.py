@@ -1,7 +1,7 @@
 from django.contrib.auth import get_user_model
 from rest_framework import serializers
 
-from contacts.domain import MotivationText
+from contacts.domain import MotivationText, RejectionReason
 from contacts.models import ContactPermission
 
 User=get_user_model()
@@ -31,3 +31,20 @@ class ContactPermissionSerializer(serializers.ModelSerializer):
         except ValueError as e:
             raise serializers.ValidationError({'motivation': e})
         return cleared.value
+
+
+
+class ApproveSerializer(serializers.Serializer):
+    hours = serializers.IntegerField(min_value=1)
+
+
+class RejectSerializer(serializers.Serializer):
+    reason= serializers.CharField()
+
+    # this method is automatically called(hook di DRF) when set this fields -> validate_<nomecampo>
+    def validate_reason(self, value):
+        try:
+           cleared = RejectionReason(value)
+        except (ValueError,TypeError) as e:
+            raise serializers.ValidationError(str(e))
+        return cleared.value  # THIS VALUE RETURN INSIDE MAP VALIDATED_DATA
