@@ -191,3 +191,18 @@ def test_academic_email_is_immutable():
 
 def test_academic_email_str_returns_value():
     assert str(AcademicEmail("mario@unical.it")) == "mario@unical.it"
+
+######################## PHONE_NUMBER BOUNDARY ##########################
+
+def test_phone_min_length_7_is_valid():
+    assert PhoneNumber("1234567").value == "1234567"
+
+def test_phone_max_length_15_is_valid():
+    assert PhoneNumber("1" * 15).value == "1" * 15
+
+def test_phone_with_plus_and_15_digits_is_valid():
+    assert PhoneNumber("+" + "1" * 15).value == "+" + "1" * 15
+
+def test_phone_16_digits_raises_value_error():
+    with pytest.raises(ValueError):
+        PhoneNumber("1" * 16)
