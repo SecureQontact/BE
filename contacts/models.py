@@ -1,24 +1,37 @@
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.db import models
 
+from contacts.domain import PhoneNumber
 
-class Contact(models.Model):
-    """Una voce di rubrica, di proprietà di un singolo utente."""
-    owner = models.ForeignKey(
+
+def validate_private_phone(value):
+    """Riusa il domain primitive PhoneNumber: il numero invalido non entra nel DB."""
+    try:
+        PhoneNumber(value)
+    except (ValueError, TypeError) as exc:
+        raise ValidationError(str(exc))
+
+
+class UserProfile(models.Model):
+    class Role(models.TextChoices):
+        STUDENT = "STUDENT", "Student"
+        PROFESSOR = "PROFESSOR", "Professor"
+        ADMIN = "ADMIN", "Admin"
+
+    user = models.OneToOneField(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
-        related_name='contacts',
+        related_name="profile",
     )
-    first_name = models.CharField(max_length=50)
-    last_name = models.CharField(max_length=50, blank=True)
-    phone = models.CharField(max_length=20)
-    email = models.EmailField(blank=True)
-    label = models.CharField(max_length=30, blank=True)   # es. "famiglia", "lavoro"
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
+    role = models.CharField(max_length=10, choices=Role.choices)
+    # Mai esposto nelle API: lo userà solo il proxy lato server
+    private_phone = models.CharField(
+        max_length=16,
+        blank=True,
+        default="",
+        validators=[validate_private_phone],
+    )
 
-    class Meta:
-        ordering = ['last_name', 'first_name']
-
-    def __str__(self):
-        return f'{self.first_name} {self.last_name}'.strip()
+    def __str__(self) -> str:
+        return f"{self.user.username} ({self.role})"
